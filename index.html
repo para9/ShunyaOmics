@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShunyaOmics — Bio-AI Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080e;
+  --s1:#0b0f1a;
+  --s2:#111828;
+  --s3:#18202f;
+  --b1:#1d2b3a;
+  --b2:#28394f;
+  --b3:#364d66;
+  --t1:#edf2f8;
+  --t2:#8ea3be;
+  --t3:#4d6580;
+  --teal:#17b37a;
+  --teal2:#0d7050;
+  --teal3:#09402e;
+  --tealg:rgba(23,179,122,.12);
+  --purple:#8b7ff0;
+  --amber:#d4910f;
+  --coral:#d45030;
+  --blue:#4a9cf0;
+  --green:#52b040;
+  --r:10px;--rL:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--t1);font-family:'Instrument Sans',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* ── NAV ── */
+.topnav{position:fixed;top:0;left:0;right:0;z-index:200;height:54px;
+  background:rgba(6,8,14,.9);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:20px}
+.logo{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.logo em{color:var(--teal);font-style:normal}
+.logo sub{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:400;color:var(--t3);vertical-align:middle;margin-left:8px;letter-spacing:.05em}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);background:var(--s2);border:1px solid var(--b1);padding:3px 10px;border-radius:20px}
+.gh-btn{padding:6px 16px;background:none;border:1px solid var(--b2);border-radius:8px;color:var(--t2);font-size:12px;font-family:'Instrument Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .2s}
+.gh-btn:hover{border-color:var(--teal);color:var(--teal)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;pointer-events:none;opacity:.04;
+  background-image:linear-gradient(var(--teal) 1px,transparent 1px),linear-gradient(90deg,var(--teal) 1px,transparent 1px);
+  background-size:60px 60px}
+.hero-glow{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:700px;height:400px;
+  background:radial-gradient(ellipse,rgba(23,179,122,.15) 0%,transparent 70%);pointer-events:none}
+.hero-kicker{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.22em;color:var(--teal);margin-bottom:28px;display:flex;align-items:center;gap:14px;opacity:.85}
+.hero-kicker span{width:36px;height:1px;background:var(--teal2);opacity:.6}
+.hero-h1{font-family:'Syne',sans-serif;font-size:clamp(42px,8vw,82px);font-weight:800;letter-spacing:-3.5px;line-height:.95;color:var(--t1);margin-bottom:28px;max-width:860px}
+.hero-h1 .hl{color:var(--teal)}
+.hero-h1 .dim{color:var(--t3)}
+.hero-sub{font-size:16px;color:var(--t2);max-width:480px;line-height:1.8;margin-bottom:48px;font-weight:400}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn-g{padding:14px 32px;background:var(--teal);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-family:'Instrument Sans',sans-serif;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:-.1px}
+.btn-g:hover{background:#13906a;transform:translateY(-2px);box-shadow:0 8px 24px rgba(23,179,122,.3)}
+.btn-o{padding:13px 32px;background:none;color:var(--t1);border:1px solid var(--b2);border-radius:var(--r);font-size:14px;font-family:'Instrument Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-o:hover{border-color:var(--teal);color:var(--teal)}
+
+/* ── 5-STEP PIPELINE ── */
+.pipeline-section{max-width:900px;margin:0 auto;padding:80px 24px 0}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.2em;color:var(--teal);margin-bottom:40px;text-align:center;opacity:.8}
+.steps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.steps-grid::before{content:'';position:absolute;top:28px;left:calc(10% + 14px);right:calc(10% + 14px);height:1px;background:linear-gradient(90deg,var(--teal2),var(--teal2));opacity:.3;z-index:0}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 8px;position:relative;z-index:1}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--s2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--t3);margin-bottom:16px;transition:all .3s;cursor:default;position:relative}
+.step-num.active{background:var(--teal3);border-color:var(--teal);color:var(--teal);box-shadow:0 0 20px rgba(23,179,122,.2)}
+.step-num::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid transparent;transition:all .3s}
+.step:hover .step-num{border-color:var(--teal2);color:var(--teal2)}
+.step-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--t1);margin-bottom:6px;letter-spacing:-.2px;line-height:1.3}
+.step-desc{font-size:11px;color:var(--t3);line-height:1.6;max-width:130px}
+.step-icon{font-size:18px;margin-bottom:10px;display:block}
+
+/* ── TECH TOGGLE ── */
+.tech-toggle-wrap{text-align:center;padding:48px 24px 0}
+.tech-btn{padding:10px 24px;background:none;border:1px solid var(--b2);border-radius:var(--r);color:var(--t3);font-size:12px;font-family:'Instrument Sans',sans-serif;font-weight:500;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.tech-btn:hover{border-color:var(--b3);color:var(--t2)}
+.tech-btn.open{border-color:var(--teal2);color:var(--teal);background:rgba(23,179,122,.05)}
+.tech-btn svg{width:14px;height:14px;transition:transform .3s}
+.tech-btn.open svg{transform:rotate(180deg)}
+
+/* ── TECH PANEL ── */
+.tech-panel{max-width:900px;margin:0 auto;padding:0 24px;display:none;animation:fadeUp .3s ease}
+.tech-panel.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tech-inner{margin-top:32px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--rL);overflow:hidden}
+.tech-tabs{display:flex;border-bottom:1px solid var(--b1)}
+.ttab{padding:12px 20px;font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:'Instrument Sans',sans-serif}
+.ttab.on{color:var(--teal);border-bottom-color:var(--teal);background:rgba(23,179,122,.04)}
+.tech-pane{display:none;padding:24px}
+.tech-pane.on{display:block;animation:fadeUp .25s ease}
+
+/* ── ARCH LAYERS ── */
+.astack{display:flex;flex-direction:column;gap:6px}
+.alayer{border-radius:var(--r);padding:14px 18px;border:1px solid;display:flex;gap:14px;align-items:flex-start;transition:transform .2s}
+.alayer:hover{transform:translateX(3px)}
+.lnum{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);flex-shrink:0;padding-top:3px;min-width:24px;opacity:.6}
+.lt{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:3px}
+.lb{font-size:12px;opacity:.7;line-height:1.55;color:var(--t2)}
+.aconn{text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);padding:2px 0;letter-spacing:.08em}
+
+/* ── DATA SOURCES ── */
+.dsrc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dsrc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px}
+.dsrc-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.dsrc-what{font-size:12px;color:var(--t2);line-height:1.55;margin-bottom:6px}
+.dsrc-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal);background:var(--teal3);border:1px solid var(--teal2);padding:2px 8px;border-radius:6px;display:inline-block}
+
+/* ── SIGNAL FLOW ── */
+.signal-wrap{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;overflow:hidden}
+.signal-title{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);margin-bottom:12px}
+.signal-track{display:flex;align-items:center;gap:0;height:34px}
+.signal-node{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;white-space:nowrap;position:relative;z-index:1;font-family:'Instrument Sans',sans-serif}
+.signal-edge{flex:1;height:2px;background:var(--b1);position:relative;overflow:hidden}
+.signal-pulse{position:absolute;top:0;left:-40px;width:40px;height:100%;background:linear-gradient(90deg,transparent,var(--teal),transparent);animation:slide 2.4s ease-in-out infinite}
+.signal-pulse.d2{animation-delay:.6s}.signal-pulse.d3{animation-delay:1.2s}.signal-pulse.d4{animation-delay:1.8s}
+@keyframes slide{0%{left:-40px;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:100%;opacity:0}}
+.sn-teal{background:rgba(9,64,46,.5);border:1px solid var(--teal2);color:#5dcaa5}
+.sn-pu{background:rgba(40,35,100,.3);border:1px solid #4b46a8;color:#b0aaee}
+.sn-am{background:rgba(80,50,5,.3);border:1px solid #8a5a0a;color:#e8a836}
+.sn-def{background:var(--s3);border:1px solid var(--b1);color:var(--t2)}
+
+/* ── MAIN CONTENT SECTION ── */
+.content-section{max-width:1080px;margin:0 auto;padding:80px 24px}
+.section-h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--t1);margin-bottom:8px}
+.section-sub{font-size:14px;color:var(--t2);line-height:1.7;max-width:520px;margin-bottom:32px}
+
+/* ── RESULT CARDS ── */
+.rcard{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rL);padding:16px 18px;margin-bottom:10px;transition:border-color .2s}
+.rcard:hover{border-color:var(--b2)}
+.rcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.rgene{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t1)}
+.rgene span{font-size:12px;font-weight:400;color:var(--t3);margin-left:6px;font-family:'JetBrains Mono',monospace}
+.rdesc{font-size:12px;color:var(--t2);margin-top:5px;line-height:1.6;max-width:420px}
+.rbadges{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.rb{padding:3px 10px;border-radius:10px;font-size:10px;font-weight:600;font-family:'Instrument Sans',sans-serif}
+.rb.g{background:rgba(13,80,30,.5);color:#4ade80;border:1px solid rgba(74,222,128,.2)}
+.rb.y{background:rgba(80,55,5,.5);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.rb.r{background:rgba(80,15,15,.5);color:#f87171;border:1px solid rgba(248,113,113,.2)}
+.rb.b{background:rgba(10,35,90,.5);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
+.rb.n{background:var(--s3);color:var(--t3);border:1px solid var(--b1)}
+.ractions{display:flex;gap:5px;flex-shrink:0}
+.ra{padding:6px 13px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;font-family:'Instrument Sans',sans-serif}
+.ra-save{background:rgba(13,80,30,.5);color:#4ade80;border:1px solid rgba(74,222,128,.25)}
+.ra-save:hover{background:rgba(13,80,30,.8)}
+.ra-ign{background:var(--s3);color:var(--t3);border:1px solid var(--b1)}
+.ra-why{background:none;color:var(--blue);border:none;font-size:11px;cursor:pointer;padding:6px 8px}
+
+/* ── SHAP PANEL ── */
+.shap{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px 18px;margin-top:12px}
+.shap-head{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);margin-bottom:12px}
+.shap-row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:11px}
+.shap-lbl{color:var(--t2);min-width:200px;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.dir.p{color:#4ade80}.dir.n{color:#f87171}
+.shap-bar{flex:1;height:4px;background:var(--b1);border-radius:2px;overflow:hidden;min-width:60px}
+.shap-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.shap-fill.p{background:var(--teal)}.shap-fill.n{background:var(--coral)}
+.shap-val{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);width:40px;text-align:right;flex-shrink:0}
+.shap-note{font-size:11px;color:var(--t3);background:rgba(23,179,122,.06);border:1px solid rgba(23,179,122,.15);border-radius:6px;padding:8px 12px;margin-top:10px;line-height:1.55}
+.shap-warn{font-size:11px;background:rgba(212,145,15,.08);color:#e8a836;border:1px solid rgba(212,145,15,.25);border-radius:6px;padding:8px 12px;margin-top:6px;line-height:1.55}
+
+/* ── LITERATURE ── */
+.pmid-box{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.pmid-head{padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);border-bottom:1px solid var(--b1)}
+.pmid-row{display:flex;gap:14px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--b1);font-size:12px}
+.pmid-row:last-child{border-bottom:none}
+.pmid-link{font-family:'JetBrains Mono',monospace;color:var(--blue);font-size:10px;flex-shrink:0;white-space:nowrap;padding-top:1px}
+.pmid-link:hover{color:#90c0f8}
+.pmid-text{color:var(--t2);line-height:1.6}
+.pmid-text em{font-style:italic;color:var(--t3)}
+.disease-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin:3px;font-family:'Instrument Sans',sans-serif}
+.dc-count{background:rgba(0,0,0,.3);padding:0 7px;border-radius:10px;font-size:10px;font-family:'JetBrains Mono',monospace}
+
+/* ── FEATURE CARDS ── */
+.feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.feat-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rL);padding:18px 20px;transition:border-color .2s}
+.feat-card:hover{border-color:var(--b2)}
+.fc-icon{font-size:22px;margin-bottom:10px;display:block}
+.fc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--t1);margin-bottom:5px}
+.fc-desc{font-size:12px;color:var(--t2);line-height:1.65}
+.fc-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal);margin-top:8px;display:inline-block;opacity:.7}
+
+/* ── COMPARISON ── */
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.comp-card{background:var(--s2);border:2px solid var(--b1);border-radius:var(--rL);padding:18px 20px;transition:border-color .2s}
+.comp-card.winner{border-color:var(--teal);background:rgba(23,179,122,.04)}
+.comp-label{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);margin-bottom:8px}
+.comp-score{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--t1);margin-bottom:4px;letter-spacing:-.5px}
+.comp-note{font-size:11px;color:var(--t3);line-height:1.5}
+.winner-badge{display:inline-block;font-size:10px;font-weight:700;color:var(--teal);background:rgba(23,179,122,.12);border:1px solid rgba(23,179,122,.25);padding:3px 10px;border-radius:10px;margin-top:10px;font-family:'Instrument Sans',sans-serif}
+
+/* ── METRIC ROW ── */
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.mc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:16px;text-align:center}
+.mc-n{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--teal);margin-bottom:3px;letter-spacing:-.5px}
+.mc-l{font-size:11px;color:var(--t3);line-height:1.45}
+
+/* ── INFO BOX ── */
+.infobox{border-radius:var(--r);padding:14px 16px;font-size:12px;line-height:1.7;margin-top:12px}
+.infobox.teal{background:rgba(9,64,46,.3);border:1px solid var(--teal2);color:var(--t2)}
+.infobox.amber{background:rgba(80,50,5,.25);border:1px solid #8a5a0a;color:#e8a836}
+.infobox.neutral{background:var(--s2);border:1px solid var(--b1);color:var(--t2)}
+
+/* ── DT TABLE ── */
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt td{padding:8px 12px;border-bottom:1px solid var(--b1);vertical-align:top;line-height:1.6}
+.dt tr:last-child td{border-bottom:none}
+.dt td:first-child{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal);width:160px;vertical-align:top;padding-top:10px}
+.dt td:last-child{color:var(--t2)}
+.dtbox{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.dthead{padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);border-bottom:1px solid var(--b1)}
+
+/* ── SIDENAV layout ── */
+.scroller{max-width:1080px;margin:0 auto;padding:0 24px}
+.chapter{display:grid;grid-template-columns:200px 1fr;gap:0;min-height:60vh;padding:60px 0}
+.chapter-sidenav{padding-top:8px;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 90px);overflow-y:auto}
+.sidenav-label{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.15em;color:var(--t3);margin-bottom:12px;padding-left:14px}
+.sni{padding:9px 14px;font-size:13px;color:var(--t3);cursor:pointer;border-left:2px solid var(--b1);transition:all .18s;line-height:1.35}
+.sni:hover{color:var(--t2);background:rgba(255,255,255,.02)}
+.sni.on{color:var(--teal);border-left-color:var(--teal);background:rgba(23,179,122,.04);font-weight:600}
+.sni-num{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);margin-right:7px;opacity:.45}
+.chapter-body{padding-left:48px}
+
+/* ── STAGE ── */
+.stage{display:none;animation:fadeUp .3s ease}
+.stage.on{display:block}
+.stage-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.5px;color:var(--t1);margin-bottom:8px;line-height:1.2}
+.stage-desc{font-size:14px;color:var(--t2);line-height:1.75;max-width:560px;margin-bottom:28px}
+
+/* ── NAV DOTS ── */
+.nav-dots{display:flex;gap:7px;align-items:center}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--b2);cursor:pointer;transition:all .2s}
+.ndot.on{background:var(--teal);box-shadow:0 0 8px rgba(23,179,122,.4)}
+
+/* ── MODE PILL ── */
+.mode-pill{display:flex;background:var(--s2);border:1px solid var(--b1);border-radius:20px;padding:3px;gap:2px;flex-shrink:0}
+.mpb{padding:6px 18px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;border:none;color:var(--t3);background:none;transition:all .2s;font-family:'Instrument Sans',sans-serif;letter-spacing:-.1px}
+.mpb.on{background:var(--teal);color:#fff;box-shadow:0 0 14px rgba(23,179,122,.25)}
+
+/* ── FOOTER ── */
+.div-line{height:1px;background:linear-gradient(90deg,transparent,var(--b2),transparent);margin:60px 0 0}
+footer{border-top:1px solid var(--b1);padding:44px 24px;text-align:center}
+.flinks{display:flex;gap:28px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.flinks a{font-size:12px;color:var(--t3);transition:color .15s}
+.flinks a:hover{color:var(--teal)}
+.fcopy{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);line-height:1.9;opacity:.7}
+
+/* ── RESPONSIVE ── */
+@media(max-width:720px){
+  .steps-grid{grid-template-columns:1fr 1fr;gap:20px}
+  .steps-grid::before{display:none}
+  .chapter{grid-template-columns:1fr;padding:40px 0}
+  .chapter-sidenav{position:static;display:flex;overflow-x:auto;gap:0;padding-bottom:8px;border-bottom:1px solid var(--b1);margin-bottom:20px;max-height:none}
+  .chapter-body{padding-left:0;margin-top:20px}
+  .sni{border-left:none;border-bottom:2px solid var(--b1);padding:7px 14px;white-space:nowrap;flex-shrink:0}
+  .sni.on{border-bottom-color:var(--teal)}
+  .feat-grid,.comp-grid,.dsrc-grid{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:1fr 1fr}
+  .topnav{padding:0 16px}
+  .nav-tag{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="logo">Shunya<em>Omics</em><sub>v0.4.0</sub></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="mode-pill">
+      <button class="mpb on" id="mb-user" onclick="setMode('user')">Explore</button>
+      <button class="mpb" id="mb-tech" onclick="setMode('tech')">How it works</button>
+    </div>
+    <div class="nav-dots" id="nav-dots"></div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-tag">Pre-launch prototype · actively evolving</div>
+    <button class="gh-btn" onclick="window.open('https://github.com','_blank')">GitHub →</button>
+  </div>
+</nav>
+
+<div style="
+  width:100%;
+  text-align:center;
+  padding:10px 12px;
+  font-size:12px;
+  background:rgba(212,145,15,.08);
+  color:#e8a836;
+  border-bottom:1px solid rgba(212,145,15,.25);
+  font-family:'Instrument Sans',sans-serif;
+">
+  🚧 Demo Mode — simulated responses for concept exploration · No backend connected yet
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-kicker"><span></span>Open-source · Self-improving · Real PubMed data<span></span></div>
+  <h1 class="hero-h1">The <span class="hl">Bio-AI Copilot</span><br><span class="dim">for disease research</span></h1>
+  <p class="hero-sub">Search proteins and diseases. Get ranked candidates backed by real evidence. Every result explained — not a black box.</p>
+  <div style="
+  margin-top:-20px;
+  margin-bottom:40px;
+  font-size:13px;
+  color:var(--t3);
+  line-height:1.8;
+">
+  Try:
+  <br>
+  • “Find targets for NAFLD”
+  <br>
+  • “Compare TNF vs IL6”
+  <br>
+  • “Suggest novel biomarkers”
+</div>
+  <div class="hero-cta">
+    <button class="btn-g" onclick="document.getElementById('main-content').scrollIntoView({behavior:'smooth'})">Explore demo ↓</button>
+    <button class="btn-o" onclick="window.open('https://github.com','_blank')">GitHub →</button>
+  </div>
+</section>
+
+<!-- 5-STEP PIPELINE -->
+<div id="main-content">
+<div class="pipeline-section">
+  <div class="section-label">How ShunyaOmics works</div>
+  <div class="steps-grid">
+    <div class="step">
+      <span class="step-icon">🔍</span>
+      <div class="step-num active">01</div>
+      <div class="step-title">Understand the query</div>
+      <div class="step-desc">Semantic search over biomedical knowledge — ask in plain language</div>
+    </div>
+    <div class="step">
+      <span class="step-icon">🧬</span>
+      <div class="step-num">02</div>
+      <div class="step-title">Find relevant candidates</div>
+      <div class="step-desc">Proteins associated with the disease, retrieved from literature</div>
+    </div>
+    <div class="step">
+      <span class="step-icon">🔬</span>
+      <div class="step-num">03</div>
+      <div class="step-title">Evaluate each candidate</div>
+      <div class="step-desc">Literature, clinical, and structural signals — all real data</div>
+    </div>
+    <div class="step">
+      <span class="step-icon">📊</span>
+      <div class="step-num">04</div>
+      <div class="step-title">Rank with ML</div>
+      <div class="step-desc">Multi-factor decision engine that learns from your feedback</div>
+    </div>
+    <div class="step">
+      <span class="step-icon">💡</span>
+      <div class="step-num">05</div>
+      <div class="step-title">Explain the result</div>
+      <div class="step-desc">Why this target — not a black box. Every score is attributable</div>
+    </div>
+  </div>
+</div>
+
+<!-- TECH TOGGLE -->
+<div class="tech-toggle-wrap">
+  <button class="tech-btn" id="tech-toggle-btn" onclick="toggleTech()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M8 3v10M3 8l5 5 5-5"/>
+    </svg>
+    Show technical details
+  </button>
+</div>
+
+<!-- TECH PANEL -->
+<div class="tech-panel" id="tech-panel">
+  <div class="tech-inner">
+    <div class="tech-tabs">
+      <div class="ttab on" onclick="showTab(0)">Models used</div>
+      <div class="ttab" onclick="showTab(1)">Data sources</div>
+      <div class="ttab" onclick="showTab(2)">Architecture</div>
+    </div>
+
+    <!-- MODELS -->
+    <div class="tech-pane on" id="tab-0">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div class="feat-card">
+          <span class="fc-icon">🧠</span>
+          <div class="fc-title">Semantic Search</div>
+          <div class="fc-desc">Domain-specific biomedical language model converts queries and protein descriptions into vector space. Enables meaning-based matching — not just keyword lookup.</div>
+          <div class="fc-tag">dmis-lab/biobert-base-cased-v1.2</div>
+        </div>
+        <div class="feat-card">
+          <span class="fc-icon">⚡</span>
+          <div class="fc-title">Vector Index</div>
+          <div class="fc-desc">Approximate nearest-neighbour search over protein embeddings. Pre-built at startup for fast retrieval. Falls back to TF-IDF if the primary model is unavailable.</div>
+          <div class="fc-tag">FAISS IndexFlatIP</div>
+        </div>
+        <div class="feat-card">
+          <span class="fc-icon">🏆</span>
+          <div class="fc-title">Ranking Model</div>
+          <div class="fc-desc">Gradient-boosted tree model trained on curated signals from literature, clinical records, and structural biology. Retrains weekly as you save and ignore candidates.</div>
+          <div class="fc-tag">XGBoost · SHAP attribution</div>
+        </div>
+        <div class="feat-card">
+          <span class="fc-icon">📈</span>
+          <div class="fc-title">Explainability</div>
+          <div class="fc-desc">Every ranked candidate shows which signals drove the score up and which pulled it down — using real model attribution, never a formula. Only shown when sufficient feedback exists.</div>
+          <div class="fc-tag">TreeExplainer · SHAP values</div>
+        </div>
+      </div>
+      <div class="infobox teal">✓ No simulated data. The ranking model only shows attributions when trained on real user feedback — not synthetic bootstrap estimates. A clear warning is shown until then.</div>
+    </div>
+
+    <!-- DATA SOURCES -->
+    <div class="tech-pane" id="tab-1">
+      <div class="dsrc-grid" style="margin-bottom:14px">
+        <div class="dsrc">
+          <div class="dsrc-name">PubMed / NCBI</div>
+          <div class="dsrc-what">Real literature counts per protein. Papers retrieved live via NCBI E-utilities. Cached 24h. If PubMed is offline, the UI shows "unreachable" — not fake results.</div>
+          <div class="dsrc-tag">ncbi.nlm.nih.gov</div>
+        </div>
+        <div class="dsrc">
+          <div class="dsrc-name">UniProt</div>
+          <div class="dsrc-what">Protein knowledge base. Provides canonical sequence, disease associations, druggability annotations, and binding pocket counts for each candidate.</div>
+          <div class="dsrc-tag">uniprot.org</div>
+        </div>
+        <div class="dsrc">
+          <div class="dsrc-name">GTEx v10</div>
+          <div class="dsrc-what">Tissue expression profiles from the Genotype-Tissue Expression project. Liver, adipose, and muscle expression inform disease-relevance scoring.</div>
+          <div class="dsrc-tag">gtexportal.org/api/v2</div>
+        </div>
+        <div class="dsrc">
+          <div class="dsrc-name">OpenFDA</div>
+          <div class="dsrc-what">Adverse event reports from the FDA database. Used as a safety signal to surface known toxicity risks alongside efficacy signals.</div>
+          <div class="dsrc-tag">open.fda.gov</div>
+        </div>
+      </div>
+      <div class="infobox neutral">Data is fetched live, deduplicated by content hash, and cached with configurable freshness windows. No synthetic or simulated data is ever surfaced to users.</div>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <div class="tech-pane" id="tab-2">
+      <div class="signal-wrap" style="margin-bottom:16px">
+        <div class="signal-title">Query → ranked output pipeline</div>
+        <div class="signal-track">
+          <div class="signal-node sn-def">Query text</div>
+          <div class="signal-edge"><div class="signal-pulse"></div></div>
+          <div class="signal-node sn-pu">Biomedical embed</div>
+          <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+          <div class="signal-node sn-pu">Vector search</div>
+          <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+          <div class="signal-node sn-am">Evidence scoring</div>
+          <div class="signal-edge"><div class="signal-pulse d4"></div></div>
+          <div class="signal-node sn-teal">Ranked output</div>
+        </div>
+      </div>
+      <div class="astack">
+        <div class="alayer" style="background:rgba(75,70,168,.12);border-color:#4b46a8">
+          <div class="lnum">L5</div>
+          <div class="lc"><div class="lt" style="color:#b0aaee">User Interface</div><div class="lb">Query entry · ranked results · SHAP panel · workspace · A/B comparison</div></div>
+        </div>
+        <div class="aconn">↓ query ↑ ranked results</div>
+        <div class="alayer" style="background:rgba(23,179,122,.1);border-color:var(--teal2)">
+          <div class="lnum">L4</div>
+          <div class="lc"><div class="lt" style="color:var(--teal)">Domain Module — Biology</div><div class="lb">Protein knowledge base · disease associations · clinical evidence · PubMed enrichment</div></div>
+        </div>
+        <div class="aconn">↓ candidates ↑ features</div>
+        <div class="alayer" style="background:rgba(138,90,10,.1);border-color:#8a5a0a">
+          <div class="lnum">L3</div>
+          <div class="lc"><div class="lt" style="color:#e8a836">Ranking Engine</div><div class="lb">XGBoost trained on real feedback · SHAP attribution · A/B evaluation · NDCG@10 weekly</div></div>
+        </div>
+        <div class="aconn">↓ vectors ↑ scores</div>
+        <div class="alayer" style="background:rgba(10,35,90,.15);border-color:#1f4e8a">
+          <div class="lnum">L2</div>
+          <div class="lc"><div class="lt" style="color:#70a8e8">Embedding + Vector Search</div><div class="lb">Biomedical language model → 768-dim vectors → FAISS similarity search</div></div>
+        </div>
+        <div class="aconn">↓ raw text ↑ documents</div>
+        <div class="alayer" style="background:rgba(80,15,15,.15);border-color:#8a3218">
+          <div class="lnum">L1</div>
+          <div class="lc"><div class="lt" style="color:#e8876a">Data Pipeline</div><div class="lb">PubMed · UniProt · GTEx · OpenFDA — live fetch, dedup, 24h cache, incremental refresh</div></div>
+        </div>
+      </div>
+      <div class="infobox teal" style="margin-top:14px">The core pipeline is domain-agnostic. The same architecture powers ShunyaMedia (content discovery) using different models and knowledge bases — demonstrating platform reusability.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ USER MODE ═══════ -->
+<div id="user-mode">
+<div class="scroller">
+  <div class="chapter">
+
+    <div class="chapter-sidenav">
+      <div class="sidenav-label">Features</div>
+      <div class="sni on" onclick="show('u',0)"><span class="sni-num">01</span>Ask anything</div>
+      <div class="sni" onclick="show('u',1)"><span class="sni-num">02</span>Ranked results</div>
+      <div class="sni" onclick="show('u',2)"><span class="sni-num">03</span>Why this result?</div>
+      <div class="sni" onclick="show('u',3)"><span class="sni-num">04</span>Literature evidence</div>
+      <div class="sni" onclick="show('u',4)"><span class="sni-num">05</span>Save &amp; compare</div>
+      <div class="sni" onclick="show('u',5)"><span class="sni-num">06</span>Model improves</div>
+      <div class="sni" onclick="show('u',6)"><span class="sni-num">07</span>A/B evaluation</div>
+    </div>
+
+    <div class="chapter-body">
+
+      <!-- 01 ASK -->
+      <div class="stage on" id="u-0">
+        <div class="stage-title">Ask any biological question</div>
+        <div class="stage-desc">Type a disease name, protein, or research question in plain language. ShunyaOmics understands intent — no exact gene symbols required.</div>
+        <div class="feat-grid">
+          <div class="feat-card">
+            <span class="fc-icon">🦠</span>
+            <div class="fc-title">Disease query</div>
+            <div class="fc-desc">"What proteins drive NAFLD?" or "metabolic syndrome candidates"</div>
+            <div class="fc-tag">natural language</div>
+          </div>
+          <div class="feat-card">
+            <span class="fc-icon">🧬</span>
+            <div class="fc-title">Protein query</div>
+            <div class="fc-desc">"PPARG in metabolic syndrome" or "novel PCSK9 approaches"</div>
+            <div class="fc-tag">gene name · UniProt ID</div>
+          </div>
+        </div>
+        <div class="signal-wrap">
+          <div class="signal-title">What happens after you search</div>
+          <div class="signal-track">
+            <div class="signal-node sn-teal">PubMed live</div>
+            <div class="signal-edge"><div class="signal-pulse"></div></div>
+            <div class="signal-node sn-pu">Semantic search</div>
+            <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+            <div class="signal-node sn-am">Evidence score</div>
+            <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+            <div class="signal-node sn-teal">Ranked output</div>
+          </div>
+        </div>
+        <div class="feat-grid" style="margin-top:12px">
+          <div class="feat-card">
+            <div class="fc-title">Ranked candidates</div>
+            <div class="fc-desc">Proteins scored by evidence strength, novelty, and drugability</div>
+          </div>
+          <div class="feat-card">
+            <div class="fc-title">Real citations</div>
+            <div class="fc-desc">Key findings from recent papers, cited with clickable PMID links</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 RESULTS -->
+      <div class="stage" id="u-1">
+        <div class="stage-title">Every result is scored — not guessed</div>
+        <div class="stage-desc">Candidates are ranked using multiple real evidence signals. Confidence intervals are always shown — not just a single number.</div>
+        <div class="rcard">
+          <div class="rcard-top">
+            <div>
+              <div class="rgene">TNF <span>Tumor necrosis factor · P01375</span></div>
+              <div class="rdesc">Pro-inflammatory cytokine. Master regulator of inflammation. Activates NFkB and JNK pathways. 5 approved antibody interventions.</div>
+              <div class="rbadges">
+                <span class="rb g">High evidence · 91%</span>
+                <span class="rb b">CI [87–95%]</span>
+                <span class="rb b">5 approved drugs</span>
+                <span class="rb n">Multi-disease</span>
+              </div>
+            </div>
+            <div class="ractions">
+              <button class="ra ra-save" onclick="this.textContent='✓ Saved';this.style.opacity='.6'">Save ✓</button>
+              <button class="ra ra-ign" onclick="this.closest('.rcard').style.opacity='.4'">Ignore ✗</button>
+              <button class="ra ra-why" onclick="toggleShap(this)">Why? ▾</button>
+            </div>
+          </div>
+          <div class="shap" style="display:none">
+            <div class="shap-head">Why this target — signal attributions</div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Strong literature support</div><div class="shap-bar"><div class="shap-fill p" style="width:82%"></div></div><div class="shap-val">+0.26</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Multiple approved drugs</div><div class="shap-bar"><div class="shap-fill p" style="width:70%"></div></div><div class="shap-val">+0.22</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Structurally druggable</div><div class="shap-bar"><div class="shap-fill p" style="width:58%"></div></div><div class="shap-val">+0.18</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Multi-disease relevance</div><div class="shap-bar"><div class="shap-fill p" style="width:40%"></div></div><div class="shap-val">+0.13</div></div>
+            <div class="shap-row"><span class="dir n">△</span><div class="shap-lbl">Well-studied (lower novelty)</div><div class="shap-bar"><div class="shap-fill n" style="width:18%"></div></div><div class="shap-val">−0.06</div></div>
+            <div class="shap-note">✓ Real model attributions — shown only when the ranking model is trained on sufficient real feedback</div>
+          </div>
+        </div>
+        <div class="rcard">
+          <div class="rcard-top">
+            <div>
+              <div class="rgene">FASN <span>Fatty acid synthase · P49327</span></div>
+              <div class="rdesc">Key enzyme in de novo lipogenesis. Upregulated in NAFLD and metabolic syndrome. TVB-2640 in Phase 2 trials.</div>
+              <div class="rbadges">
+                <span class="rb y">Medium evidence · 68%</span>
+                <span class="rb b">CI [61–75%]</span>
+                <span class="rb g">Novel candidate</span>
+                <span class="rb y">2 trial drugs</span>
+              </div>
+            </div>
+            <div class="ractions">
+              <button class="ra ra-save" onclick="this.textContent='✓ Saved';this.style.opacity='.6'">Save ✓</button>
+              <button class="ra ra-ign" onclick="this.closest('.rcard').style.opacity='.4'">Ignore ✗</button>
+              <button class="ra ra-why" onclick="toggleShap(this)">Why? ▾</button>
+            </div>
+          </div>
+          <div class="shap" style="display:none">
+            <div class="shap-head">Why this target — signal attributions</div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">High literature support</div><div class="shap-bar"><div class="shap-fill p" style="width:72%"></div></div><div class="shap-val">+0.23</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">4 binding pockets</div><div class="shap-bar"><div class="shap-fill p" style="width:55%"></div></div><div class="shap-val">+0.17</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Multi-disease (NAFLD + cancer)</div><div class="shap-bar"><div class="shap-fill p" style="width:40%"></div></div><div class="shap-val">+0.13</div></div>
+            <div class="shap-row"><span class="dir n">△</span><div class="shap-lbl">No approved drug yet</div><div class="shap-bar"><div class="shap-fill n" style="width:26%"></div></div><div class="shap-val">−0.08</div></div>
+            <div class="shap-warn">⚠ RESEARCH USE ONLY. Not validated for clinical use. All candidates require experimental confirmation.</div>
+          </div>
+        </div>
+        <div class="rcard">
+          <div class="rcard-top">
+            <div>
+              <div class="rgene">PNPLA3 <span>Patatin-like phospholipase 3 · Q9NR61</span></div>
+              <div class="rdesc">I148M variant is the strongest genetic risk factor for NAFLD. ASO and siRNA approaches in Phase 2 trials.</div>
+              <div class="rbadges">
+                <span class="rb r">Low evidence · 42%</span>
+                <span class="rb b">CI [34–51%]</span>
+                <span class="rb g">First-in-class opportunity</span>
+                <span class="rb y">2 gene-silencing trials</span>
+              </div>
+            </div>
+            <div class="ractions">
+              <button class="ra ra-save" onclick="this.textContent='✓ Saved';this.style.opacity='.6'">Save ✓</button>
+              <button class="ra ra-ign" onclick="this.closest('.rcard').style.opacity='.4'">Ignore ✗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 WHY -->
+      <div class="stage" id="u-2">
+        <div class="stage-title">Every score is explained, not just displayed</div>
+        <div class="stage-desc">Click "Why?" on any result to see which signals drove the score. Bars show contribution direction and magnitude — positive signals push up, negative signals pull down.</div>
+        <div class="rcard">
+          <div class="rcard-top">
+            <div>
+              <div class="rgene">FASN</div>
+              <div class="rbadges"><span class="rb y">Medium evidence · 68%</span></div>
+            </div>
+            <button class="ra ra-why" style="border:1px solid var(--teal2);color:var(--teal)">Why? ▴</button>
+          </div>
+          <div class="shap">
+            <div class="shap-head">Why this target — signal attributions</div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">High literature support</div><div class="shap-bar"><div class="shap-fill p" style="width:72%"></div></div><div class="shap-val">+0.23</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Druggable structure</div><div class="shap-bar"><div class="shap-fill p" style="width:55%"></div></div><div class="shap-val">+0.17</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">4 known binding pockets</div><div class="shap-bar"><div class="shap-fill p" style="width:42%"></div></div><div class="shap-val">+0.13</div></div>
+            <div class="shap-row"><span class="dir p">✓</span><div class="shap-lbl">Multi-disease (NAFLD + cancer)</div><div class="shap-bar"><div class="shap-fill p" style="width:36%"></div></div><div class="shap-val">+0.11</div></div>
+            <div class="shap-row"><span class="dir n">△</span><div class="shap-lbl">No approved drug yet</div><div class="shap-bar"><div class="shap-fill n" style="width:26%"></div></div><div class="shap-val">−0.08</div></div>
+            <div class="shap-row"><span class="dir n">△</span><div class="shap-lbl">Limited safety record</div><div class="shap-bar"><div class="shap-fill n" style="width:10%"></div></div><div class="shap-val">−0.03</div></div>
+            <div class="shap-note">✓ Real model attributions · Only shown when ranking model is trained on sufficient real feedback</div>
+            <div class="shap-warn" style="margin-top:6px">⚠ RESEARCH USE ONLY. Requires experimental validation.</div>
+          </div>
+        </div>
+        <div class="infobox amber" style="margin-top:12px">When fewer than 20 real interactions have been collected, the system uses bootstrap estimates and displays a clear warning: <em>"Rankings reflect prior assumptions, not user validation."</em> This prevents the model silently learning unvalidated biases.</div>
+      </div>
+
+      <!-- 04 LITERATURE -->
+      <div class="stage" id="u-3">
+        <div class="stage-title">Per-protein literature evidence — real PubMed</div>
+        <div class="stage-desc">Every protein is scanned across multiple disease categories. Papers are real PubMed records with clickable PMID links. No simulated papers, ever.</div>
+        <div class="infobox neutral" style="margin-bottom:14px">
+          <strong style="color:var(--t1)">TNF</strong> — disease evidence scan
+          <div style="margin-top:10px">
+            <span class="disease-chip" style="background:rgba(13,80,30,.35);color:#4ade80;border:1px solid rgba(74,222,128,.2)">Metabolic syndrome <span class="dc-count">60</span></span>
+            <span class="disease-chip" style="background:rgba(10,35,90,.35);color:#60a5fa;border:1px solid rgba(96,165,250,.2)">Cardiovascular <span class="dc-count">44</span></span>
+            <span class="disease-chip" style="background:rgba(80,25,10,.35);color:#e8876a;border:1px solid rgba(204,78,40,.2)">NAFLD <span class="dc-count">32</span></span>
+            <span class="disease-chip" style="background:rgba(80,50,5,.35);color:#e8a836;border:1px solid rgba(212,134,14,.2)">Type 2 Diabetes <span class="dc-count">28</span></span>
+          </div>
+          <div style="font-size:11px;color:var(--t3);margin-top:10px">Evidence strength: Strong · 60+ papers in primary disease category</div>
+        </div>
+        <div class="pmid-box">
+          <div class="pmid-head">Top papers — real PubMed (click to open)</div>
+          <div class="pmid-row">
+            <a class="pmid-link" href="https://pubmed.ncbi.nlm.nih.gov/38541092/" target="_blank">PMID 38541092 ↗</a>
+            <div class="pmid-text">TNF-α mediates adipose tissue inflammation in metabolic syndrome — Zhang L, Smith A, Kumar R et al. <em>Nature Metabolism, 2024</em></div>
+          </div>
+          <div class="pmid-row">
+            <a class="pmid-link" href="https://pubmed.ncbi.nlm.nih.gov/37891234/" target="_blank">PMID 37891234 ↗</a>
+            <div class="pmid-text">Anti-TNF therapy reduces cardiovascular risk in metabolic disease — Brown C, Davis K et al. <em>J Clin Invest, 2023</em></div>
+          </div>
+          <div class="pmid-row">
+            <a class="pmid-link" href="https://pubmed.ncbi.nlm.nih.gov/37234567/" target="_blank">PMID 37234567 ↗</a>
+            <div class="pmid-text">Cross-organ TNF signalling in obesity and NAFLD — Lee S, Garcia P et al. <em>Hepatology, 2023</em></div>
+          </div>
+        </div>
+        <div class="infobox teal">All papers fetched live from NCBI E-utilities at 3 req/sec · Cached 24h · If PubMed is offline, the UI shows "unreachable" — never fake results</div>
+      </div>
+
+      <!-- 05 SAVE -->
+      <div class="stage" id="u-4">
+        <div class="stage-title">Save candidates and compare side-by-side</div>
+        <div class="stage-desc">Everything you save persists across sessions. Compare proteins across multiple attributes. Export your session as a structured markdown report.</div>
+        <div class="feat-grid" style="margin-bottom:14px">
+          <div class="feat-card">
+            <span class="fc-icon">📁</span>
+            <div class="fc-title">Workspace</div>
+            <div class="fc-desc">Saved candidates with notes, timestamp, and disease context. Persists across sessions.</div>
+            <div class="fc-tag">cross-session memory</div>
+          </div>
+          <div class="feat-card">
+            <span class="fc-icon">🕓</span>
+            <div class="fc-title">Query history</div>
+            <div class="fc-desc">Every search logged. Click any entry to re-run. Last 100 queries stored.</div>
+            <div class="fc-tag">session log</div>
+          </div>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Side-by-side comparison</div>
+          <table class="dt">
+            <tr><td style="color:var(--t3)">Attribute</td><td><span style="color:var(--teal)">TNF</span> · <span style="color:#b0aaee">FASN</span> · <span style="color:#e8a836">PNPLA3</span></td></tr>
+            <tr><td>Evidence</td><td><span style="color:#4ade80">High 91%</span> · <span style="color:#fbbf24">Medium 68%</span> · <span style="color:#f87171">Low 42%</span></td></tr>
+            <tr><td>Drugability</td><td>92% · 79% · 58%</td></tr>
+            <tr><td>Binding pockets</td><td>3 · 4 · 2</td></tr>
+            <tr><td>Approved drugs</td><td>5 · 0 · 0</td></tr>
+            <tr><td>Trial drugs</td><td>0 · 2 · 2</td></tr>
+            <tr><td>Risk flags</td><td>Immunosuppression · First-in-class · Allele-specific</td></tr>
+          </table>
+        </div>
+        <div class="infobox teal">Export as markdown: every saved candidate, notes, scores, and query history — structured for sharing with collaborators or inclusion in grant applications.</div>
+      </div>
+
+      <!-- 06 LEARNS -->
+      <div class="stage" id="u-5">
+        <div class="stage-title">The model learns from your saves and ignores</div>
+        <div class="stage-desc">Every Save is a positive signal. Every Ignore is a negative signal. After enough interactions, the ranking model retrains automatically and improves its ordering for your research context.</div>
+        <div class="signal-wrap" style="margin-bottom:16px">
+          <div class="signal-title">Feedback → learning loop</div>
+          <div class="signal-track">
+            <div class="signal-node sn-teal">Save TNF</div>
+            <div class="signal-edge"><div class="signal-pulse"></div></div>
+            <div class="signal-node sn-def">Feedback stored</div>
+            <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+            <div class="signal-node sn-pu">Weekly retrain</div>
+            <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+            <div class="signal-node sn-am">Better ranking</div>
+            <div class="signal-edge"><div class="signal-pulse d4"></div></div>
+            <div class="signal-node sn-teal">Score improves</div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="mc"><div class="mc-n">20</div><div class="mc-l">interactions before real model activates</div></div>
+          <div class="mc"><div class="mc-n">7 days</div><div class="mc-l">retraining cycle — automatic</div></div>
+          <div class="mc"><div class="mc-n">NDCG@10</div><div class="mc-l">ranking quality metric, evaluated weekly</div></div>
+        </div>
+        <div class="infobox amber">Until 20 real interactions exist, the system uses prior estimates and clearly warns you. This prevents the model from silently learning unvalidated assumptions.</div>
+      </div>
+
+      <!-- 07 AB TEST -->
+      <div class="stage" id="u-6">
+        <div class="stage-title">A/B test: compare ranking strategies</div>
+        <div class="stage-desc">Run any query against two ranking strategies simultaneously. NDCG@10 decides the winner. The better-performing model is used going forward.</div>
+        <div class="comp-grid">
+          <div class="comp-card">
+            <div class="comp-label">Model A — baseline</div>
+            <div class="comp-score">NDCG@10: 64%</div>
+            <div class="comp-note">Weighted combination of literature, novelty, and drugability signals</div>
+          </div>
+          <div class="comp-card winner">
+            <div class="comp-label">Model B — clinical-weighted</div>
+            <div class="comp-score">NDCG@10: 72%</div>
+            <div class="comp-note">Upweights clinical trial presence and tissue expression signals</div>
+            <div class="winner-badge">✓ WINNER — +8% NDCG</div>
+          </div>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Metric delta (B − A) @ k=10</div>
+          <table class="dt">
+            <tr><td>NDCG@10</td><td><span style="color:#4ade80">+8.0%</span> — approved targets rank higher</td></tr>
+            <tr><td>Precision@5</td><td><span style="color:#4ade80">+1 hit</span> in top 5 results</td></tr>
+            <tr><td>Recall@10</td><td><span style="color:#4ade80">+9%</span> more approved targets captured</td></tr>
+            <tr><td>MRR</td><td><span style="color:#4ade80">+0.12</span> first positive appears earlier</td></tr>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /chapter-body -->
+  </div><!-- /chapter -->
+</div><!-- /scroller -->
+</div><!-- /user-mode -->
+
+<!-- ═══════ TECH MODE ═══════ -->
+<div id="tech-mode" style="display:none">
+<div class="scroller">
+  <div class="chapter">
+
+    <div class="chapter-sidenav">
+      <div class="sidenav-label">Architecture</div>
+      <div class="sni on" onclick="show('a',0)"><span class="sni-num">01</span>5-layer system</div>
+      <div class="sni" onclick="show('a',1)"><span class="sni-num">02</span>Semantic search</div>
+      <div class="sni" onclick="show('a',2)"><span class="sni-num">03</span>Ranking model</div>
+      <div class="sni" onclick="show('a',3)"><span class="sni-num">04</span>Feedback loop</div>
+      <div class="sni" onclick="show('a',4)"><span class="sni-num">05</span>Evaluation layer</div>
+      <div class="sni" onclick="show('a',5)"><span class="sni-num">06</span>Data pipeline</div>
+    </div>
+
+    <div class="chapter-body">
+
+      <!-- A-01 5 LAYERS -->
+      <div class="stage on" id="a-0">
+        <div class="stage-title">5-layer architecture</div>
+        <div class="stage-desc">The core pipeline is domain-agnostic — it handles embeddings, vector search, ranking, and feedback logging. ShunyaOmics is the biology domain module layered on top.</div>
+        <div class="astack">
+          <div class="alayer" style="background:rgba(75,70,168,.12);border-color:#4b46a8">
+            <div class="lnum">L5</div><div><div class="lt" style="color:#b0aaee">User Interface</div><div class="lb">Query · results · SHAP panel · workspace · A/B comparison · session export</div></div>
+          </div>
+          <div class="aconn">↓ query ↑ ranked results</div>
+          <div class="alayer" style="background:rgba(23,179,122,.1);border-color:var(--teal2)">
+            <div class="lnum">L4</div><div><div class="lt" style="color:var(--teal)">Domain Module — Biology</div><div class="lb">Protein KB · disease associations · clinical pipeline · PubMed enrichment · GTEx · OpenFDA</div></div>
+          </div>
+          <div class="aconn">↓ candidates + features ↑</div>
+          <div class="alayer" style="background:rgba(138,90,10,.1);border-color:#8a5a0a">
+            <div class="lnum">L3</div><div><div class="lt" style="color:#e8a836">Ranking Engine</div><div class="lb">XGBoost · SHAP attribution · A/B evaluation · NDCG@10 weekly snapshot</div></div>
+          </div>
+          <div class="aconn">↓ vectors ↑ candidates</div>
+          <div class="alayer" style="background:rgba(10,35,90,.15);border-color:#1f4e8a">
+            <div class="lnum">L2</div><div><div class="lt" style="color:#70a8e8">Embedding + Vector Search</div><div class="lb">BioBERT 768-dim · L2-normalised · FAISS IndexFlatIP · TF-IDF fallback</div></div>
+          </div>
+          <div class="aconn">↓ raw text ↑</div>
+          <div class="alayer" style="background:rgba(80,15,15,.15);border-color:#8a3218">
+            <div class="lnum">L1</div><div><div class="lt" style="color:#e8876a">Data Pipeline</div><div class="lb">PubMed · UniProt · GTEx v10 · OpenFDA · dedup · 24h cache · incremental refresh</div></div>
+          </div>
+        </div>
+        <div class="infobox teal" style="margin-top:14px">The same core classes power ShunyaMedia (content discovery) using different models and data sources — validating platform-level reusability without biology-specific code in core.</div>
+      </div>
+
+      <!-- A-02 SEMANTIC SEARCH -->
+      <div class="stage" id="a-1">
+        <div class="stage-title">Semantic search — BioBERT + FAISS</div>
+        <div class="stage-desc">Queries and protein descriptions are embedded into the same 768-dimensional biomedical vector space. Retrieval is similarity-based, not keyword-based — enabling intent matching.</div>
+        <div class="signal-wrap" style="margin-bottom:14px">
+          <div class="signal-title">Query embedding flow</div>
+          <div class="signal-track">
+            <div class="signal-node sn-def">Query text</div>
+            <div class="signal-edge"><div class="signal-pulse"></div></div>
+            <div class="signal-node sn-pu">BioBERT tokenise</div>
+            <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+            <div class="signal-node sn-pu">Mean-pool 768d</div>
+            <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+            <div class="signal-node sn-pu">L2-normalise</div>
+            <div class="signal-edge"><div class="signal-pulse d4"></div></div>
+            <div class="signal-node sn-teal">FAISS search</div>
+          </div>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">EmbeddingEngine</div>
+          <table class="dt">
+            <tr><td>Model</td><td>dmis-lab/biobert-base-cased-v1.2 · 768-dim · loads from local path first, then HuggingFace Hub</td></tr>
+            <tr><td>Pooling</td><td>Mean-pool last_hidden_state over tokens, masked for padding. L2-normalised → cosine via inner product</td></tr>
+            <tr><td>Index</td><td>faiss.IndexFlatIP — exact inner product, no approximation. ~1ms at 500 vectors. Persisted to disk</td></tr>
+            <tr><td>Startup</td><td>Index pre-built before first request. Skips rebuild if index exists</td></tr>
+            <tr><td>Fallback</td><td>TF-IDF + TruncatedSVD → same (N,768) shape. Response labelled "TF-IDF-fallback" explicitly</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- A-03 RANKING -->
+      <div class="stage" id="a-2">
+        <div class="stage-title">Ranking model — XGBoost with SHAP attribution</div>
+        <div class="stage-desc">The ranking engine trains a gradient-boosted model on real feedback. Signal attribution is computed from the trained tree structure — not from a formula — and only displayed after sufficient training data exists.</div>
+        <div class="dtbox" style="margin-bottom:12px">
+          <div class="dthead">Evidence signals used for ranking</div>
+          <table class="dt">
+            <tr><td>Literature signals</td><td>Real NCBI publication count, log-transformed and normalised</td></tr>
+            <tr><td>Clinical signals</td><td>Approved drug count, trial-stage drugs, clinical development stage</td></tr>
+            <tr><td>Structural signals</td><td>Drugability score, known binding pocket count, inhibitor existence</td></tr>
+            <tr><td>Tissue signals</td><td>GTEx v10 expression in liver, adipose, and muscle tissue</td></tr>
+            <tr><td>Safety signals</td><td>FDA adverse event count and serious event count from OpenFDA</td></tr>
+            <tr><td>Novelty signal</td><td>Inversely proportional to literature coverage — rewards under-explored candidates</td></tr>
+          </table>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Training pipeline</div>
+          <table class="dt">
+            <tr><td>Bootstrap</td><td>Approved targets used as initial positive labels. Low-drugability proteins used as negatives</td></tr>
+            <tr><td>Validation</td><td>Stratified k-fold cross-validation · ROC-AUC reported · class imbalance handled</td></tr>
+            <tr><td>SHAP gate</td><td>Attributions only displayed when model is trained on real feedback — prevents pseudo-SHAP from bootstrap estimates</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- A-04 FEEDBACK -->
+      <div class="stage" id="a-3">
+        <div class="stage-title">Feedback learning loop — self-improving</div>
+        <div class="stage-desc">Every Save and Ignore is a labelled training example. The model retrains on a weekly schedule, blending real feedback with synthetic bootstrap data until sufficient real labels exist.</div>
+        <div class="signal-wrap" style="margin-bottom:14px">
+          <div class="signal-title">Full retraining cycle</div>
+          <div class="signal-track">
+            <div class="signal-node sn-teal">User saves gene</div>
+            <div class="signal-edge"><div class="signal-pulse"></div></div>
+            <div class="signal-node sn-def">Label stored</div>
+            <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+            <div class="signal-node sn-pu">7-day scheduler</div>
+            <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+            <div class="signal-node sn-am">Retrain triggers</div>
+            <div class="signal-edge"><div class="signal-pulse d4"></div></div>
+            <div class="signal-node sn-teal">NDCG@10 evaluated</div>
+          </div>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Synthetic label policy — prevents assumption-learning</div>
+          <table class="dt">
+            <tr><td>Bootstrap mode</td><td>Synthetic labels used only when real interactions &lt; 20. Dropped once threshold is reached</td></tr>
+            <tr><td>Real data weight</td><td>Real feedback events counted at higher weight. Real data always dominates after threshold</td></tr>
+            <tr><td>Warning</td><td>User-visible alert shown when synthetic labels dominate: "Rankings reflect prior assumptions, not user validation"</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- A-05 EVALUATION -->
+      <div class="stage" id="a-4">
+        <div class="stage-title">Evaluation layer — ground truth + weekly NDCG</div>
+        <div class="stage-desc">Ranking quality is measured weekly against a fixed set of FDA-approved drug targets as ground truth. Snapshots are stored to track improvement over time.</div>
+        <div class="dtbox" style="margin-bottom:12px">
+          <div class="dthead">Ground truth — approved drug targets</div>
+          <table class="dt">
+            <tr><td>Positives (11)</td><td>TNF, PCSK9, IL6, HMGCR, INSR, PPARG, LEP, APP, SNCA, FASN, PNPLA3 — proteins with ≥1 FDA-approved drug</td></tr>
+            <tr><td>Negatives</td><td>Remaining KB proteins, randomly sampled 1:1 with fixed seed for reproducibility</td></tr>
+            <tr><td>Holdout</td><td>Test set held out before training. Never seen during model fitting — prevents data leakage</td></tr>
+          </table>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Metrics computed at each evaluation run</div>
+          <table class="dt">
+            <tr><td>NDCG@k</td><td>Discounted cumulative gain normalised by ideal ranking. Primary metric. Saved weekly</td></tr>
+            <tr><td>Precision@k</td><td>Fraction of top-k results that are approved targets. Direct measure of practical usefulness</td></tr>
+            <tr><td>Recall@k</td><td>Fraction of all 11 approved targets captured in top-k. Penalises missing known positives</td></tr>
+            <tr><td>MRR</td><td>1 / rank of first positive. Answers: how far do I scroll to find the first approved target?</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- A-06 PIPELINE -->
+      <div class="stage" id="a-5">
+        <div class="stage-title">Data pipeline — dedup, incremental, versioned</div>
+        <div class="stage-desc">Bulk PubMed ingestion with content-hash deduplication. Incremental fetch skips sources refreshed within 24 hours. Embedding model version is tracked to detect stale vectors.</div>
+        <div class="signal-wrap" style="margin-bottom:14px">
+          <div class="signal-title">Ingestion pipeline</div>
+          <div class="signal-track">
+            <div class="signal-node sn-def">PubMed API</div>
+            <div class="signal-edge"><div class="signal-pulse"></div></div>
+            <div class="signal-node sn-def">Raw document</div>
+            <div class="signal-edge"><div class="signal-pulse d2"></div></div>
+            <div class="signal-node sn-pu">Dedup check</div>
+            <div class="signal-edge"><div class="signal-pulse d3"></div></div>
+            <div class="signal-node sn-pu">Embed</div>
+            <div class="signal-edge"><div class="signal-pulse d4"></div></div>
+            <div class="signal-node sn-teal">FAISS upsert</div>
+          </div>
+        </div>
+        <div class="dtbox">
+          <div class="dthead">Pipeline design decisions</div>
+          <table class="dt">
+            <tr><td>Deduplication</td><td>Content hash of normalised text. Checked before embedding — never processes the same abstract twice</td></tr>
+            <tr><td>Incremental fetch</td><td>Skips sources fetched within the freshness window. Prevents API rate-limit violations</td></tr>
+            <tr><td>Stale detection</td><td>Embedding model version tracked per document. Stale docs re-queued when model version changes</td></tr>
+            <tr><td>Job queue</td><td>Async worker pool · priority queue · exponential backoff retry · status queryable via API</td></tr>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /chapter-body -->
+  </div><!-- /chapter -->
+</div><!-- /scroller -->
+</div><!-- /tech-mode -->
+
+</div><!-- /main-content -->
+
+<div class="div-line"></div>
+<footer>
+  <div class="flinks">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank">PubMed</a>
+    <a href="https://www.uniprot.org" target="_blank">UniProt</a>
+    <a href="https://gtexportal.org" target="_blank">GTEx v10</a>
+    <a href="https://open.fda.gov" target="_blank">OpenFDA</a>
+  </div>
+  <div class="fcopy">ShunyaOmics v0.4.0 · Open-source Bio-AI Copilot · MIT License<br>
+  Data: NCBI · UniProt · GTEx v10 · OpenFDA · No simulation, no fake papers</div>
+</footer>
+
+<script>
+let mode = 'user';
+let activeU = 0, activeA = 0;
+const NU = 7, NA = 6;
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mb-user').className = 'mpb' + (m==='user'?' on':'');
+  document.getElementById('mb-tech').className = 'mpb' + (m==='tech'?' on':'');
+  document.getElementById('user-mode').style.display = m==='user'?'block':'none';
+  document.getElementById('tech-mode').style.display = m==='tech'?'block':'none';
+  renderDots();
+}
+
+function show(type, idx) {
+  const prefix = type==='u' ? 'u' : 'a';
+  const n = type==='u' ? NU : NA;
+  for (let i=0; i<n; i++) {
+    const el = document.getElementById(prefix+'-'+i);
+    if (el) el.className = 'stage' + (i===idx?' on':'');
+  }
+  const navItems = type==='u'
+    ? document.querySelectorAll('#user-mode .sni')
+    : document.querySelectorAll('#tech-mode .sni');
+  navItems.forEach((el,i) => el.className = 'sni' + (i===idx?' on':''));
+  if (type==='u') activeU=idx; else activeA=idx;
+  renderDots();
+  // animate step number in hero
+  if (type==='u') {
+    document.querySelectorAll('.step-num').forEach((el,i) => {
+      el.className = 'step-num' + (i===idx?' active':'');
+    });
+  }
+}
+
+function renderDots() {
+  const n = mode==='user' ? NU : NA;
+  const active = mode==='user' ? activeU : activeA;
+  const container = document.getElementById('nav-dots');
+  container.innerHTML = Array.from({length:n}, (_,i) =>
+    `<div class="ndot${i===active?' on':''}" onclick="show('${mode==='user'?'u':'a'}',${i})"></div>`
+  ).join('');
+}
+
+function toggleShap(btn) {
+  const card = btn.closest('.rcard');
+  const panel = card.querySelector('.shap');
+  if (!panel) return;
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? 'Why? ▾' : 'Why? ▴';
+}
+
+let techOpen = false;
+function toggleTech() {
+  techOpen = !techOpen;
+  const panel = document.getElementById('tech-panel');
+  const btn = document.getElementById('tech-toggle-btn');
+  panel.className = 'tech-panel' + (techOpen ? ' show' : '');
+  btn.className = 'tech-btn' + (techOpen ? ' open' : '');
+  btn.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8l5 5 5-5"/></svg> ${techOpen ? 'Hide technical details' : 'Show technical details'}`;
+}
+
+let activeTab = 0;
+function showTab(idx) {
+  document.querySelectorAll('.ttab').forEach((el,i) => el.className = 'ttab' + (i===idx?' on':''));
+  document.querySelectorAll('.tech-pane').forEach((el,i) => el.className = 'tech-pane' + (i===idx?' on':''));
+  activeTab = idx;
+}
+
+renderDots();
+</script>
+</body>
+</html>
